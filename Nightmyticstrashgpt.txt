@@ -1,0 +1,71 @@
+-- Chờ game load hoàn tất
+repeat task.wait() until game:IsLoaded() and (game.Players.LocalPlayer:FindFirstChild("DataLoaded") or task.wait(5))
+repeat task.wait(1) 
+until game.Players.LocalPlayer.Team ~= nil and game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+
+local UniverseID = game.GameId
+local PlaceId = game.PlaceId
+local MainScript = "https://raw.githubusercontent.com"
+
+-- Hàm SafeLoad an toàn
+local function SafeLoad(url)
+    local success, err = pcall(function()
+        loadstring(game:HttpGet(url))()
+    end)
+    if not success then warn("Lỗi tải Script: " .. tostring(err)) end
+end
+
+-- KIỂM TRA BLOX FRUIT
+if PlaceId == 27539155 or PlaceId == 4442272183 or PlaceId == 7449423635 or UniverseID == 994732206 then
+    
+    -- 1. TẠO GUI NÚT BẤM
+    local ScreenGui = Instance.new("ScreenGui")
+    local OpenBtn = Instance.new("TextButton")
+    local UICorner = Instance.new("UICorner")
+
+    ScreenGui.Name = "BananaControl"
+    ScreenGui.Parent = game.CoreGui
+    ScreenGui.ResetOnSpawn = false
+
+    OpenBtn.Parent = ScreenGui
+    OpenBtn.Text = "Mở Banana Hub"
+    OpenBtn.Size = UDim2.new(0, 120, 0, 40)
+    OpenBtn.Position = UDim2.new(0, 10, 0.5, 0)
+    OpenBtn.BackgroundColor3 = Color3.fromRGB(255, 230, 0) -- Màu vàng chuối
+    OpenBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+    OpenBtn.Font = Enum.Font.SourceSansBold
+    OpenBtn.TextSize = 14
+    OpenBtn.Draggable = true -- Có thể kéo nút
+
+    UICorner.CornerRadius = UDim.new(0, 8)
+    UICorner.Parent = OpenBtn
+
+    -- 2. TẢI CÁC TIỆN ÍCH HỆ THỐNG
+    task.spawn(function() SafeLoad("https://raw.githubusercontent.com/vinh129150/hack/refs/heads/main/Notify.lua") end)
+    task.spawn(function() SafeLoad("https://raw.githubusercontent.com/WhiteX1208/Scripts/refs/heads/main/CauTrom.luau") end)
+
+    -- 3. LOGIC KÍCH HOẠT MENU
+    local function ActivateHub()
+        game.StarterGui:SetCore("SendNotification", {
+            Title = "Banana Hub",
+            Text = "Đang thực thi script...",
+            Duration = 3
+        })
+        SafeLoad(MainScript)
+    end
+
+    OpenBtn.MouseButton1Click:Connect(ActivateHub)
+
+    -- 4. THÊM PHÍM TẮT (NHẤN "P" ĐỂ ẨN/HIỆN NÚT VÀNG)
+    local UserInputService = game:GetService("UserInputService")
+    UserInputService.InputBegan:Connect(function(input, gameProcessed)
+        if not gameProcessed and input.KeyCode == Enum.KeyCode.P then
+            OpenBtn.Visible = not OpenBtn.Visible
+        end
+    end)
+
+    -- Tự động chạy script chính khi vừa vào game
+    task.spawn(ActivateHub)
+else
+    warn("Đây không phải Blox Fruit. Script không khởi chạy.")
+end
